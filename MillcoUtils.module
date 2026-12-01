@@ -691,6 +691,77 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 		return $modialog_markup;
 	}
 
+	/**
+	 * Iterate through a styles directory under /site/templates/ and return a string of link tags.
+	 *
+	 * @param string $styles_directory Directory relative to the templates path (default 'css')
+	 * @param array $options Optional settings:
+	 *  - `template_specific` (bool): Also include {dir}/templates/{template}.css if it exists (default true)
+	 * @return string
+	 */
+
+	public function styles($styles_directory = 'css', array $options = [])
+	{
+
+		$config = wire()->config;
+
+		// Normalise to a directory relative to /site/templates/: 'css', 'css/print' etc.
+		$styles_directory = trim(str_replace('\\', '/', $styles_directory), '/');
+
+		// Don't allow iterating up out of the templates directory.
+		if ($styles_directory === '' || strpos($styles_directory, '..') !== false) {
+			return '';
+		}
+
+		$options = array_merge(['template_specific' => true], $options);
+
+		// Be explicit about the directory we look in. glob() and file_exists() resolve
+		// relative paths against the current working directory, which only happens to be
+		// /site/templates/ while a TemplateFile is rendering (see TemplateFile::renderReady()).
+		$path_to_styles = $config->paths->templates . $styles_directory . '/';
+		$url_to_styles = $config->urls->templates . $styles_directory . '/';
+
+		$css_links = '' . PHP_EOL;
+		$styles_files = [];
+
+		// iterate through the css files in the styles directory.
+		if (is_dir($path_to_styles)) {
+			// glob() returns full, alphabetically sorted paths (hence the 00_, 10_ prefixes).
+			$found = glob($path_to_styles . '*.css');
+			if (is_array($found)) {
+				foreach ($found as $file) {
+					// We only want the filename for building the URL later on.
+					$styles_files[] = basename($file);
+				}
+			}
+		}
+
+		// Do we have a template specific style?
+		$template_specific_style = 'templates/' . wire()->page->template->name . '.css';
+		if ($options['template_specific'] && file_exists($path_to_styles . $template_specific_style)) {
+			$styles_files[] = $template_specific_style;
+		}
+
+		// If we're using ProCache then this isn't really needed but won't do any harm.
+		foreach ($styles_files as $sf) {
+			if ($config->debug) {
+				$cache_time = time();
+			} else {
+				// we now use CacheControlTools to manage the version.
+				// obvs you need to have ProcessCacheControl installed.
+				$CacheControlTools = wire('modules')->get('CacheControlTools');
+				if ($CacheControlTools) {
+					$cache_time = $CacheControlTools->getAssetVersion();
+				} else {
+					$cache_time = '1';
+				}
+			}
+			$css_links .= '<link rel="stylesheet" href="' . $url_to_styles . $sf . '?v=' . $cache_time . '">' . PHP_EOL;
+		}
+
+		return $css_links;
+	}
+
 
 	/**
 	 * Source set
