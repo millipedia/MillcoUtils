@@ -737,7 +737,7 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 		}
 
 		// Do we have a template specific style?
-		$template_specific_style = 'templates/' . wire()->page->template->name . '.css';
+		$template_specific_style = 'template_styles/' . wire()->page->template->name . '.css';
 		if ($options['template_specific'] && file_exists($path_to_styles . $template_specific_style)) {
 			$styles_files[] = $template_specific_style;
 		}
