@@ -64,6 +64,47 @@ We normally use 'currentColor' in SVGs loading this way.
 
 	<a href="/">Link with icon <?=$mu->file_icon('heart')?></a>
 
+## Styles
+
+	$mu->styles();
+
+Outputs a `<link rel="stylesheet">` tag for every `.css` file in `site/templates/css/`, plus a template specific stylesheet if there is one. That's usually all I need in the `<head>` of a site:
+
+	echo $mu->styles();
+
+Files are output in alphabetical order, so the numeric prefixes we normally use (`00_definitions.css`, `02_variables.css`, `10_millco_base.css`, `20_layout.css` …) control the cascade. Only the top level of the directory is scanned, so **subfolders are not included automatically**. ... apart from the template_styles directory which we cover below. `@import` them from one of the top level files if you want them eg:
+
+	/* site/templates/css/40_components.css */
+	@import './components/timeline.css';
+	@import './components/donate.css';
+
+The first argument is the directory to scan, relative to `site/templates/`, so if you keep your CSS somewhere else (or want a print stylesheet) just pass it:
+
+	echo $mu->styles('css/print');
+
+Paths are always resolved from `site/templates/`, never from the current working directory, so pass a path relative to `site/templates/`. A leading or trailing slash is stripped, an empty value or one containing `..` returns an empty string, and a directory that does not exist just outputs nothing.
+
+### Template specific styles
+
+By default we also look for a stylesheet named after the current page's template in a `template_styles` subfolder of the styles directory:
+
+	site/templates/css/template_styles/home.css
+	site/templates/css/template_styles/become_a_member.css
+
+If that file exists it's added **after** the shared files, so it can override them. If you don't want that behaviour then turn it off with the `template_specific` option:
+
+	echo $mu->styles('css', ['template_specific' => false]);
+
+### Cache busting
+
+Each link gets a `?v=` value so browsers pick up changes:
+
+- with `$config->debug` on, the current timestamp;
+- otherwise the asset version from the `CacheControlTools` module if it's installed;
+- otherwise `1`.
+
+If you're using ProCache then this isn't really needed, but it doesn't do any harm.
+
 ## Source set and defaults for image markup
 
 	$mu->source_set($image);

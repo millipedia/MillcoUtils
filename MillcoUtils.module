@@ -696,7 +696,7 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 	 *
 	 * @param string $styles_directory Directory relative to the templates path (default 'css')
 	 * @param array $options Optional settings:
-	 *  - `template_specific` (bool): Also include {dir}/templates/{template}.css if it exists (default true)
+	 *  - `template_specific` (bool): Also include {dir}/template_styles/{template}.css if it exists (default true)
 	 * @return string
 	 */
 
