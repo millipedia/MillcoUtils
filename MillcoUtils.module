@@ -281,9 +281,9 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 		// If we're in a CLI command then ignore the holding page. 
 		// this is useful for cron jobs etc.
 		if (defined('PHP_SAPI') && PHP_SAPI === 'cli') {
-			$cli=true;
+			$cli = true;
 		} else {
-			$cli=false;
+			$cli = false;
 		}
 
 		if (wire('page')->template != 'admin' && !$cli) {		// we only want to do this on the frontend.
@@ -314,9 +314,9 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 
 					$error_message = '';
 					$allow_access = false;
-					
+
 					if ($pass != "") {
-						
+
 						$pass = \strtolower($pass);
 
 						if ($pass == $moduleConfig['holding_page']) {
@@ -549,7 +549,7 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 	 * @param array $options
 	 * @return string
 	 */
-	
+
 	public function meta_tags($options = [])
 	{
 
@@ -880,9 +880,13 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 
 			if ($thumb->width > $smol_width) {
 
-				$pic_ratio = $thumb->width / $thumb->height;
+				if ($height == 'auto' || $height == 0) {
+					$smol_height = 'auto';
+				} else { // work out the height based on the ratio of the original image.
 
-				$smol_height = $smol_width / $pic_ratio;
+					$pic_ratio = $thumb->width / $thumb->height;
+					$smol_height = $smol_width / $pic_ratio;
+				}
 
 				$smol_pic = $image->size($smol_width, $smol_height, [
 					'quality' => $quality,
