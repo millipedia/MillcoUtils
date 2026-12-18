@@ -736,12 +736,6 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 			}
 		}
 
-		// Do we have a template specific style?
-		$template_specific_style = 'template_styles/' . wire()->page->template->name . '.css';
-		if ($options['template_specific'] && file_exists($path_to_styles . $template_specific_style)) {
-			$styles_files[] = $template_specific_style;
-		}
-
 		// do the same for files in the components directory.
 		$components_directory = $config->paths->templates . 'css/components/';
 		if (is_dir($components_directory)) {
@@ -752,6 +746,13 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 				}
 			}
 		}
+
+		// Do we have a template specific style?
+		$template_specific_style = 'template_styles/' . wire()->page->template->name . '.css';
+		if ($options['template_specific'] && file_exists($path_to_styles . $template_specific_style)) {
+			$styles_files[] = $template_specific_style;
+		}
+
 
 		// If we're using ProCache then this isn't really needed but won't do any harm.
 		foreach ($styles_files as $sf) {

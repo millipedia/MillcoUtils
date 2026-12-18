@@ -68,17 +68,13 @@ We normally use 'currentColor' in SVGs loading this way.
 
 	$mu->styles();
 
-Outputs a `<link rel="stylesheet">` tag for every `.css` file in `site/templates/css/`, plus a template specific stylesheet if there is one. That's usually all I need in the `<head>` of a site:
+Outputs a `<link rel="stylesheet">` tag for every `.css` file in the top level of `site/templates/css/`, plus a template specific stylesheet if there is one and anything in `site/templates/css/components`. That's usually all I need in the `<head>` of a site:
 
 	echo $mu->styles();
 
-Files are output in alphabetical order, so the numeric prefixes we normally use (`00_definitions.css`, `02_variables.css`, `10_millco_base.css`, `20_layout.css` …) control the cascade. Only the top level of the directory is scanned, so **subfolders are not included automatically**. ... apart from the template_styles directory which we cover below. `@import` them from one of the top level files if you want them eg:
+Files are listed in alphabetical order, so the numeric prefixes we normally use (`00_definitions.css`, `02_variables.css`, `10_millco_base.css`, `20_layout.css` …) control the cascade. Only the top level of the directory is scanned along with the `template_styles` and `components` directory so if you want any other subfolders included you will need to add them explicitly.
 
-	/* site/templates/css/40_components.css */
-	@import './components/timeline.css';
-	@import './components/donate.css';
-
-The first argument is the directory to scan, relative to `site/templates/`, so if you keep your CSS somewhere else (or want a print stylesheet) just pass it:
+The first argument is the directory to scan, relative to `site/templates/`, so if you keep your CSS somewhere else (say you want a print stylesheet for example) just pass it:
 
 	echo $mu->styles('css/print');
 
