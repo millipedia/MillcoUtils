@@ -5,7 +5,7 @@
  * But for now this is a starting point.
  */
 
- /** @var MillcoUtils $mu */
+ /** @var \ProcessWire\MillcoUtils $mu */
 
 ?>
 
