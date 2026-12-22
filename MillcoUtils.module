@@ -915,9 +915,20 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 			$image_attributes = '';
 
 			if (isset(wire('config')->mu_add_ps_tags) && wire('config')->mu_add_ps_tags) {
+
+
+				// if we have a ps_use_orignal option or config variable mu_ps_use_original then use the height width and src of the original image.
+				if ((isset($options['ps_use_original']) && $options['ps_use_original']) || (isset(wire('config')->mu_ps_use_original) && wire('config')->mu_ps_use_original)) {
+					$image_attributes .= ' data-width="' . $image->width . '"';
+					$image_attributes .= ' data-height="' . $image->height . '"';
+					$image_attributes .= ' data-src="' . $image->url . '"';
+				} else {
+					$image_attributes .= ' data-width="' . $thumb->width . '"';
+					$image_attributes .= ' data-height="' . $thumb->height . '"';
+					$image_attributes .= ' data-src="' . $thumb->url . '"';
+				}
+
 				$image_attributes .= ' data-caption="' . $sanitizer->entities1($caption) . '"';
-				$image_attributes .= ' data-width="' . $thumb->width . '"';
-				$image_attributes .= ' data-height="' . $thumb->height . '"';
 				$image_attributes .= ' data-alt="' . $sanitizer->entities1($alt) . '"';
 			}
 
@@ -934,7 +945,6 @@ class MillcoUtils extends WireData implements Module, ConfigurableModule
 			$image_tag_markup .= ' height="' . $height . '" ';
 			$image_tag_markup .= $image_attributes . ' ';
 			$image_tag_markup .= ' ' . $lazy . '>';
-
 
 
 			// just in case we want to return just the image tag without the picture tag.
